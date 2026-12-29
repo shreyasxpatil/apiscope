@@ -13,7 +13,7 @@ Lightweight API observability and latency analytics service for tracking request
 Currently in active initial development:
 
 - [x] Event schemas and latency percentile / summary calculations
-- [ ] SQLite event repository and time-window queries
+- [x] SQLite event repository and time-window queries
 - [ ] FastAPI ingestion (`POST /v1/events`) and metrics endpoints
 - [ ] Endpoint breakdown and latency spike detection
 - [ ] ASGI middleware helper & traffic simulator
