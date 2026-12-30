@@ -61,6 +61,12 @@ class BatchIngestRequest(BaseModel):
     events: list[RequestEvent] = Field(min_length=1, max_length=1000)
 
 
+class IngestResponse(BaseModel):
+    """Acknowledgement returned after storing a batch of events."""
+
+    accepted: int = Field(ge=0)
+
+
 class WindowSummary(BaseModel):
     """Aggregated request volume, error rate, and latency percentiles."""
 
