@@ -17,7 +17,7 @@ Currently in active initial development:
 - [x] FastAPI ingestion (`POST /v1/events`) and metrics endpoints
 - [x] Endpoint breakdown and latency spike detection
 - [x] ASGI middleware helper & traffic simulator
-- [ ] Frontend analytics dashboard
+- [x] Frontend analytics dashboard
 
 ## Local Setup
 
