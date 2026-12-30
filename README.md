@@ -16,7 +16,7 @@ Currently in active initial development:
 - [x] SQLite event repository and time-window queries
 - [x] FastAPI ingestion (`POST /v1/events`) and metrics endpoints
 - [x] Endpoint breakdown and latency spike detection
-- [ ] ASGI middleware helper & traffic simulator
+- [x] ASGI middleware helper & traffic simulator
 - [ ] Frontend analytics dashboard
 
 ## Local Setup
