@@ -77,3 +77,31 @@ class WindowSummary(BaseModel):
     p50_ms: float = Field(ge=0.0)
     p95_ms: float = Field(ge=0.0)
     p99_ms: float = Field(ge=0.0)
+
+
+class EndpointStats(BaseModel):
+    """Summary metrics scoped to a single service, method, and path."""
+
+    service: str
+    method: HttpMethod
+    path: str
+    summary: WindowSummary
+
+
+class TimeBucket(BaseModel):
+    """Time-bucketed summary metrics for trend visualization."""
+
+    bucket_start: datetime
+    summary: WindowSummary
+
+
+class LatencySpike(BaseModel):
+    """Detected tail-latency regression for a specific endpoint."""
+
+    service: str
+    method: HttpMethod
+    path: str
+    baseline_p95_ms: float = Field(ge=0.0)
+    recent_p95_ms: float = Field(ge=0.0)
+    ratio: float = Field(ge=0.0)
+    recent_requests: int = Field(ge=1)

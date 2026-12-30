@@ -15,7 +15,7 @@ Currently in active initial development:
 - [x] Event schemas and latency percentile / summary calculations
 - [x] SQLite event repository and time-window queries
 - [x] FastAPI ingestion (`POST /v1/events`) and metrics endpoints
-- [ ] Endpoint breakdown and latency spike detection
+- [x] Endpoint breakdown and latency spike detection
 - [ ] ASGI middleware helper & traffic simulator
 - [ ] Frontend analytics dashboard
 
