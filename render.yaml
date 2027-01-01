@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: apiscope-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: APISCOPE_DB_PATH
+        value: /data/apiscope.db
+      - key: APISCOPE_CORS_ORIGINS
+        value: https://apiscope.netlify.app,http://localhost:5173
