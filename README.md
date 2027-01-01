@@ -67,6 +67,13 @@ uv run pytest -v
 cd frontend && npm run build
 ```
 
+To run the full-stack Playwright browser test:
+
+```bash
+uv run --group e2e playwright install chromium
+uv run --group e2e pytest e2e -v
+```
+
 ## Roadmap
 
 - [x] Event schemas and latency percentile / summary calculations
