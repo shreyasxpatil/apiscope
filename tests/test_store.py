@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -73,3 +74,16 @@ def test_store_handles_empty_batch() -> None:
         assert store.record_events([]) == 0
         assert store.count_events() == 0
         assert store.list_services() == []
+
+
+def test_store_supports_concurrent_reads(tmp_path: Path) -> None:
+    with EventStore(tmp_path / "concurrent.db") as store:
+        store.record_events([_event(latency_ms=float(i)) for i in range(1, 51)])
+
+        def _query(_: int) -> int:
+            return len(store.list_events())
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            counts = list(pool.map(_query, range(24)))
+
+        assert counts == [50] * 24

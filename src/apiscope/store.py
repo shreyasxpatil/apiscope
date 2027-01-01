@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -43,6 +44,7 @@ class EventStore:
 
     def __init__(self, db_path: str | Path = "apiscope.db") -> None:
         self._db_path = str(db_path)
+        self._lock = threading.Lock()
         self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         if self._db_path != ":memory:":
@@ -51,7 +53,8 @@ class EventStore:
         self._conn.commit()
 
     def close(self) -> None:
-        self._conn.close()
+        with self._lock:
+            self._conn.close()
 
     def __enter__(self) -> EventStore:
         return self
@@ -76,7 +79,7 @@ class EventStore:
             for event in events
         ]
 
-        with self._conn:
+        with self._lock, self._conn:
             self._conn.executemany(
                 """
                 INSERT INTO request_events (
@@ -121,7 +124,8 @@ class EventStore:
             {limit_sql}
         """
 
-        rows = self._conn.execute(query, params).fetchall()
+        with self._lock:
+            rows = self._conn.execute(query, params).fetchall()
         return [
             RequestEvent(
                 service=row["service"],
@@ -136,17 +140,19 @@ class EventStore:
         ]
 
     def list_services(self) -> list[str]:
-        rows = self._conn.execute(
-            "SELECT DISTINCT service FROM request_events ORDER BY service ASC"
-        ).fetchall()
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT DISTINCT service FROM request_events ORDER BY service ASC"
+            ).fetchall()
         return [str(row["service"]) for row in rows]
 
     def count_events(self, *, service: str | None = None) -> int:
-        if service is None:
-            row = self._conn.execute("SELECT COUNT(*) AS cnt FROM request_events").fetchone()
-        else:
-            row = self._conn.execute(
-                "SELECT COUNT(*) AS cnt FROM request_events WHERE service = ?",
-                (service.strip(),),
-            ).fetchone()
+        with self._lock:
+            if service is None:
+                row = self._conn.execute("SELECT COUNT(*) AS cnt FROM request_events").fetchone()
+            else:
+                row = self._conn.execute(
+                    "SELECT COUNT(*) AS cnt FROM request_events WHERE service = ?",
+                    (service.strip(),),
+                ).fetchone()
         return int(row["cnt"]) if row is not None else 0
